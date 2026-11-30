@@ -118,7 +118,7 @@ namespace Jotanunes.Internal.BddTests.Features.Api.CompanyTests
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Api/CompanyTests/LeituraCompany.feature.ndjson", 7);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Api/CompanyTests/LeituraCompany.feature.ndjson", 11);
         }
         
         async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
@@ -220,15 +220,15 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.FactAttribute(DisplayName="Não permitir ordenar as empresas por um campo desconhecido")]
+        [global::Xunit.FactAttribute(DisplayName="Listar sem repetição as empresas com solicitação não cancelada na obra")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Company - Leitura")]
-        [global::Xunit.TraitAttribute("Description", "Não permitir ordenar as empresas por um campo desconhecido")]
-        public async global::System.Threading.Tasks.Task NaoPermitirOrdenarAsEmpresasPorUmCampoDesconhecido()
+        [global::Xunit.TraitAttribute("Description", "Listar sem repetição as empresas com solicitação não cancelada na obra")]
+        public async global::System.Threading.Tasks.Task ListarSemRepeticaoAsEmpresasComSolicitacaoNaoCanceladaNaObra()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "2";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Não permitir ordenar as empresas por um campo desconhecido", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Listar sem repetição as empresas com solicitação não cancelada na obra", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 22
@@ -245,9 +245,219 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 await this.FeatureBackgroundAsync();
 #line hidden
 #line 23
-    await testRunner.WhenAsync("eu listar as empresas ordenando por \"RazaoSocial\" na direção \"Ascending\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+    await testRunner.GivenAsync("que existe uma obra cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
 #line 24
+    await testRunner.AndAsync("que existe uma solicitação de material concluída para a empresa e a obra cadastra" +
+                        "das", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 25
+    await testRunner.AndAsync("que existe uma solicitação de material aberta para a empresa e a obra cadastradas" +
+                        "", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 26
+    await testRunner.AndAsync("que existe uma solicitação de material cancelada para a outra empresa e a obra ca" +
+                        "dastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 27
+    await testRunner.WhenAsync("eu listar as empresas da obra cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+#line hidden
+#line 28
+    await testRunner.ThenAsync("eu recebo uma resposta 200 OK", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
+#line hidden
+#line 29
+    await testRunner.AndAsync("a listagem de empresas contém apenas a empresa cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 30
+    await testRunner.AndAsync("o total da listagem de empresas deve ser 1", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Paginar e ordenar as empresas únicas da obra")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Company - Leitura")]
+        [global::Xunit.TraitAttribute("Description", "Paginar e ordenar as empresas únicas da obra")]
+        public async global::System.Threading.Tasks.Task PaginarEOrdenarAsEmpresasUnicasDaObra()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "3";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Paginar e ordenar as empresas únicas da obra", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 32
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 8
+await this.FeatureBackgroundAsync();
+#line hidden
+#line 33
+    await testRunner.GivenAsync("que existe uma obra cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
+#line hidden
+#line 34
+    await testRunner.AndAsync("que existe uma solicitação de material concluída para a empresa e a obra cadastra" +
+                        "das", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 35
+    await testRunner.AndAsync("que existe uma solicitação de material aberta para a empresa e a obra cadastradas" +
+                        "", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 36
+    await testRunner.AndAsync("que existe uma solicitação de material aberta para a outra empresa e a obra cadas" +
+                        "trada", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 37
+    await testRunner.WhenAsync("eu listar as empresas da obra cadastrada com os parâmetros \"&pageSize=1&pageNumbe" +
+                        "r=2&orderBy=CorporateName&orderDirection=Descending\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+#line hidden
+#line 38
+    await testRunner.ThenAsync("eu recebo uma resposta 200 OK", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
+#line hidden
+#line 39
+    await testRunner.AndAsync("a listagem de empresas contém apenas a empresa cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 40
+    await testRunner.AndAsync("o total da listagem de empresas deve ser 2", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Pesquisar entre as empresas da obra")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Company - Leitura")]
+        [global::Xunit.TraitAttribute("Description", "Pesquisar entre as empresas da obra")]
+        public async global::System.Threading.Tasks.Task PesquisarEntreAsEmpresasDaObra()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "4";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Pesquisar entre as empresas da obra", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 42
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 8
+await this.FeatureBackgroundAsync();
+#line hidden
+#line 43
+    await testRunner.GivenAsync("que existe uma obra cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
+#line hidden
+#line 44
+    await testRunner.AndAsync("que existe uma solicitação de material aberta para a empresa e a obra cadastradas" +
+                        "", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 45
+    await testRunner.AndAsync("que existe uma solicitação de material aberta para a outra empresa e a obra cadas" +
+                        "trada", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 46
+    await testRunner.WhenAsync("eu listar as empresas da obra cadastrada com os parâmetros \"&corporateName=constr" +
+                        "utora teste\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+#line hidden
+#line 47
+    await testRunner.ThenAsync("eu recebo uma resposta 200 OK", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
+#line hidden
+#line 48
+    await testRunner.AndAsync("a listagem de empresas contém apenas a empresa cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 49
+    await testRunner.AndAsync("o total da listagem de empresas deve ser 1", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Não listar empresas de uma obra excluída")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Company - Leitura")]
+        [global::Xunit.TraitAttribute("Description", "Não listar empresas de uma obra excluída")]
+        public async global::System.Threading.Tasks.Task NaoListarEmpresasDeUmaObraExcluida()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "5";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Não listar empresas de uma obra excluída", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 51
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 8
+await this.FeatureBackgroundAsync();
+#line hidden
+#line 52
+    await testRunner.GivenAsync("que existe outra obra cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
+#line hidden
+#line 53
+    await testRunner.AndAsync("que existe uma solicitação de material aberta para a empresa cadastrada e a outra" +
+                        " obra", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 54
+    await testRunner.AndAsync("que a outra obra foi excluída", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 55
+    await testRunner.WhenAsync("eu listar as empresas da outra obra", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+#line hidden
+#line 56
+    await testRunner.ThenAsync("eu recebo uma resposta 200 OK", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
+#line hidden
+#line 57
+    await testRunner.AndAsync("o total da listagem de empresas deve ser 0", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Não permitir ordenar as empresas por um campo desconhecido")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Company - Leitura")]
+        [global::Xunit.TraitAttribute("Description", "Não permitir ordenar as empresas por um campo desconhecido")]
+        public async global::System.Threading.Tasks.Task NaoPermitirOrdenarAsEmpresasPorUmCampoDesconhecido()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "6";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Não permitir ordenar as empresas por um campo desconhecido", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 59
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 8
+await this.FeatureBackgroundAsync();
+#line hidden
+#line 60
+    await testRunner.WhenAsync("eu listar as empresas ordenando por \"RazaoSocial\" na direção \"Ascending\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+#line hidden
+#line 61
     await testRunner.ThenAsync("eu recebo uma resposta 400 Bad Request", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden
             }
@@ -261,11 +471,11 @@ await this.FeatureBackgroundAsync();
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "3";
+            string pickleIndex = "7";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Consultar uma empresa pelo identificador", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 26
+#line 63
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -278,13 +488,13 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 8
 await this.FeatureBackgroundAsync();
 #line hidden
-#line 27
+#line 64
     await testRunner.WhenAsync("eu consultar a empresa cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-#line 28
+#line 65
     await testRunner.ThenAsync("eu recebo uma resposta 200 OK", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden
-#line 29
+#line 66
     await testRunner.AndAsync("os dados retornados devem ser da empresa cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
 #line hidden
             }
@@ -298,11 +508,11 @@ await this.FeatureBackgroundAsync();
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "4";
+            string pickleIndex = "8";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Consultar uma empresa inexistente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 31
+#line 68
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -315,13 +525,13 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 8
 await this.FeatureBackgroundAsync();
 #line hidden
-#line 32
+#line 69
     await testRunner.WhenAsync("eu consultar uma empresa inexistente", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-#line 33
+#line 70
     await testRunner.ThenAsync("eu recebo uma resposta 404 Not Found", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden
-#line 34
+#line 71
     await testRunner.AndAsync("eu recebo uma resposta de erro com a mensagem \"Empresa não encontrada\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
 #line hidden
             }

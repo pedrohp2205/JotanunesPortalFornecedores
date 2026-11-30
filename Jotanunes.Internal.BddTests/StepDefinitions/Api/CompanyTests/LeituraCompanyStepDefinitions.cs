@@ -11,7 +11,8 @@ namespace Jotanunes.Internal.BddTests.StepDefinitions.Api.CompanyTests;
 [Binding]
 internal class LeituraCompanyStepDefinitions(
     CompanyApiClientFixture companyFix,
-    CompanyGivenContext companyCtx)
+    CompanyGivenContext companyCtx,
+    WorkSiteGivenContext workSiteCtx)
 {
     private PageListResponseDto<CompanyDto>? _empresas;
     private CompanyDto? _empresa;
@@ -26,6 +27,24 @@ internal class LeituraCompanyStepDefinitions(
     public async Task QuandoEuListarAsEmpresasOrdenandoPor(string campo, string direcao)
     {
         _empresas = await companyFix.GetAsync($"?orderBy={Uri.EscapeDataString(campo)}&orderDirection={Uri.EscapeDataString(direcao)}");
+    }
+
+    [When(@"^eu listar as empresas da obra cadastrada$")]
+    public async Task QuandoEuListarAsEmpresasDaObraCadastrada()
+    {
+        _empresas = await companyFix.GetAsync($"?workSiteId={workSiteCtx.IdObraCadastrada}");
+    }
+
+    [When(@"^eu listar as empresas da obra cadastrada com os parâmetros ""(.*)""$")]
+    public async Task QuandoEuListarAsEmpresasDaObraCadastradaComOsParametros(string parametros)
+    {
+        _empresas = await companyFix.GetAsync($"?workSiteId={workSiteCtx.IdObraCadastrada}{parametros}");
+    }
+
+    [When(@"^eu listar as empresas da outra obra$")]
+    public async Task QuandoEuListarAsEmpresasDaOutraObra()
+    {
+        _empresas = await companyFix.GetAsync($"?workSiteId={workSiteCtx.IdOutraObraCadastrada}");
     }
 
     [When(@"eu consultar a empresa cadastrada")]
@@ -53,6 +72,13 @@ internal class LeituraCompanyStepDefinitions(
     {
         _empresas.Should().NotBeNull();
         _empresas!.Items.First().Id.Should().Be(companyCtx.IdOutraEmpresaCadastrada);
+    }
+
+    [Then(@"^o total da listagem de empresas deve ser (\d+)$")]
+    public void EntaoOTotalDaListagemDeEmpresasDeveSer(int total)
+    {
+        _empresas.Should().NotBeNull();
+        _empresas!.TotalCount.Should().Be(total);
     }
 
     [Then(@"os dados retornados devem ser da empresa cadastrada")]

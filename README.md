@@ -54,7 +54,7 @@ O fluxo de dependência aponta sempre para dentro: as APIs conhecem a IoC, a IoC
 
 | Método | Rota | Descrição |
 | --- | --- | --- |
-| GET | `/api/company` | Lista paginada com filtro por razão social, nome fantasia e CNPJ |
+| GET | `/api/company` | Lista paginada com filtro por razão social, nome fantasia, CNPJ e obra. Com `workSiteId` (RN18), traz sem repetição só as empresas com ao menos uma solicitação não cancelada na obra; combina com os demais filtros, a ordenação e a paginação |
 | GET | `/api/company/{id}` | Consulta uma empresa |
 | POST | `/api/company` | Cadastra empresa |
 | PUT | `/api/company/{id}` | Atualiza empresa (o CNPJ não é editável) |

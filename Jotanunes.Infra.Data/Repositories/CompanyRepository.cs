@@ -48,6 +48,15 @@ public class CompanyRepository : GenericRepository<Company>, ICompanyRepository
             query = query.Where(c => (c.SupplierType & filter.SupplierType.Value) == filter.SupplierType.Value);
         }
 
+        // RN18: fornecedor da obra é quem tem ao menos uma solicitação não cancelada nela.
+        if (filter.WorkSiteId.HasValue)
+        {
+            query = query.Where(c => _context.SupplyRequests.Any(sr => sr.CompanyId == c.Id
+                                                                    && sr.WorkSiteId == filter.WorkSiteId.Value
+                                                                    && sr.WorkSite.DeletedAt == null
+                                                                    && sr.Status != SupplyRequestStatus.Cancelled));
+        }
+
         var totalCount = await query.CountAsync();
 
         var items = await Order(query, filter)
