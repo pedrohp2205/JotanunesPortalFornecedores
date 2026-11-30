@@ -84,7 +84,9 @@ public class SupplyRequestRepository : GenericRepository<SupplyRequest>, ISupply
                                 .AsNoTracking()
                                 .Include(sr => sr.Company)
                                 .Include(sr => sr.WorkSite)
-                                .AsQueryable();
+                                // O Include descarta da página as solicitações de empresa ou obra excluída, mas o
+                                // Count ignora Includes. Com a condição explícita, os dois usam o mesmo conjunto.
+                                .Where(sr => sr.Company.DeletedAt == null && sr.WorkSite.DeletedAt == null);
 
         if (filter.CompanyId.HasValue)
         {

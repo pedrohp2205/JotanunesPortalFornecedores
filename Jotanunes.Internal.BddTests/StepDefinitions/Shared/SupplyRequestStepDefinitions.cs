@@ -22,6 +22,25 @@ internal class SupplyRequestStepDefinitions(
             ?? throw new InvalidOperationException(
                 "Nenhuma obra foi cadastrada - execute o Given 'que existe uma obra cadastrada' antes.");
 
+        supplyRequestCtx.IdSolicitacaoCadastrada = await CadastrarSolicitacaoAsync(idEmpresa, idObra, tipoFornecimento, situacao);
+    }
+
+    [Given(@"^que existe uma solicitação de (material|mão de obra) (aberta|concluída|cancelada) para a empresa cadastrada e a outra obra$")]
+    public async Task DadoQueExisteUmaSolicitacaoParaAEmpresaCadastradaEAOutraObra(string tipoFornecimento, string situacao)
+    {
+        await CadastrarSolicitacaoAsync(
+            companyCtx.IdEmpresaCadastrada!.Value, workSiteCtx.IdOutraObraCadastrada!.Value, tipoFornecimento, situacao);
+    }
+
+    [Given(@"^que existe uma solicitação de (material|mão de obra) (aberta|concluída|cancelada) para a outra empresa e a obra cadastrada$")]
+    public async Task DadoQueExisteUmaSolicitacaoParaAOutraEmpresaEAObraCadastrada(string tipoFornecimento, string situacao)
+    {
+        await CadastrarSolicitacaoAsync(
+            companyCtx.IdOutraEmpresaCadastrada!.Value, workSiteCtx.IdObraCadastrada!.Value, tipoFornecimento, situacao);
+    }
+
+    private async Task<long> CadastrarSolicitacaoAsync(long idEmpresa, long idObra, string tipoFornecimento, string situacao)
+    {
         await using var context = databaseFixture.CreateDbContext();
 
         var solicitacao = SupplyRequestDomainDriver.CriarSolicitacaoValida(idEmpresa, idObra, SupplyRequestDomainDriver.TipoFornecimento(tipoFornecimento));
@@ -44,6 +63,6 @@ internal class SupplyRequestStepDefinitions(
         context.SupplyRequests.Add(solicitacao);
         await context.SaveChangesAsync();
 
-        supplyRequestCtx.IdSolicitacaoCadastrada = solicitacao.Id;
+        return solicitacao.Id;
     }
 }

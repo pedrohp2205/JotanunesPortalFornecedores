@@ -43,6 +43,14 @@ internal class LeituraSupplyRequestStepDefinitions(
             .Which.Should().Be(supplyRequestCtx.IdSolicitacaoCadastrada);
     }
 
+    [Then(@"^a listagem de solicitações deve ter (\d+) itens e o mesmo total$")]
+    public void EntaoAListagemDeSolicitacoesDeveTerItensEOMesmoTotal(int total)
+    {
+        _solicitacoes.Should().NotBeNull();
+        _solicitacoes!.Items.Should().HaveCount(total);
+        _solicitacoes.TotalCount.Should().Be(total);
+    }
+
     [Then(@"^a solicitação retornada deve indicar (\d+) documentos de habilitação pendentes$")]
     public void EntaoASolicitacaoRetornadaDeveIndicarDocumentosDeHabilitacaoPendentes(int quantidade)
     {

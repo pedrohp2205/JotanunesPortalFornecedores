@@ -40,4 +40,14 @@ internal class CompanyStepDefinitions(
 
         companyCtx.IdOutraEmpresaCadastrada = empresa.Id;
     }
+
+    [Given(@"^que a empresa cadastrada foi excluída$")]
+    public async Task DadoQueAEmpresaCadastradaFoiExcluida()
+    {
+        await using var context = databaseFixture.CreateDbContext();
+
+        var empresa = await context.Companies.FindAsync(companyCtx.IdEmpresaCadastrada!.Value);
+        context.Companies.Remove(empresa!);
+        await context.SaveChangesAsync();
+    }
 }

@@ -20,4 +20,26 @@ internal class WorkSiteStepDefinitions(
 
         workSiteCtx.IdObraCadastrada = obra.Id;
     }
+
+    [Given(@"^que existe outra obra cadastrada$")]
+    public async Task DadoQueExisteOutraObraCadastrada()
+    {
+        await using var context = databaseFixture.CreateDbContext();
+
+        var obra = WorkSiteDomainDriver.CriarObraValida("Outra Obra");
+        context.WorkSites.Add(obra);
+        await context.SaveChangesAsync();
+
+        workSiteCtx.IdOutraObraCadastrada = obra.Id;
+    }
+
+    [Given(@"^que a outra obra foi excluída$")]
+    public async Task DadoQueAOutraObraFoiExcluida()
+    {
+        await using var context = databaseFixture.CreateDbContext();
+
+        var obra = await context.WorkSites.FindAsync(workSiteCtx.IdOutraObraCadastrada!.Value);
+        context.WorkSites.Remove(obra!);
+        await context.SaveChangesAsync();
+    }
 }

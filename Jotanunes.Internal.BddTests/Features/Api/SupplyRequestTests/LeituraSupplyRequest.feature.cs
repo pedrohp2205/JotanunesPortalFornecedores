@@ -122,7 +122,7 @@ namespace Jotanunes.Internal.BddTests.Features.Api.SupplyRequestTests
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Api/SupplyRequestTests/LeituraSupplyRequest.feature.ndjson", 5);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Api/SupplyRequestTests/LeituraSupplyRequest.feature.ndjson", 7);
         }
         
         async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
@@ -187,15 +187,19 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.FactAttribute(DisplayName="Consultar uma solicitação com as pendências de documentação")]
+        [global::Xunit.TheoryAttribute(DisplayName="Contar apenas as solicitações que a listagem retorna")]
         [global::Xunit.TraitAttribute("FeatureTitle", "SupplyRequest - Leitura")]
-        [global::Xunit.TraitAttribute("Description", "Consultar uma solicitação com as pendências de documentação")]
-        public async global::System.Threading.Tasks.Task ConsultarUmaSolicitacaoComAsPendenciasDeDocumentacao()
+        [global::Xunit.TraitAttribute("Description", "Contar apenas as solicitações que a listagem retorna")]
+        [global::Xunit.InlineDataAttribute("outra obra", "1", "1", new string[0])]
+        [global::Xunit.InlineDataAttribute("empresa cadastrada", "0", "2", new string[0])]
+        public async global::System.Threading.Tasks.Task ContarApenasAsSolicitacoesQueAListagemRetorna(string registro, string total, string @__pickleIndex, string[] exampleTags)
         {
-            string[] tagsOfScenario = ((string[])(null));
+            string[] tagsOfScenario = exampleTags;
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "1";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Consultar uma solicitação com as pendências de documentação", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            argumentsOfScenario.Add("registro", registro);
+            argumentsOfScenario.Add("total", total);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Contar apenas as solicitações que a listagem retorna", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 18
@@ -212,12 +216,59 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 await this.FeatureBackgroundAsync();
 #line hidden
 #line 19
-    await testRunner.WhenAsync("eu consultar a solicitação cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+    await testRunner.GivenAsync("que existe outra obra cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
 #line 20
-    await testRunner.ThenAsync("eu recebo uma resposta 200 OK", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
+    await testRunner.AndAsync("que existe uma solicitação de material aberta para a empresa cadastrada e a outra" +
+                        " obra", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
 #line hidden
 #line 21
+    await testRunner.AndAsync(string.Format("que a {0} foi excluída", registro), ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 22
+    await testRunner.WhenAsync("eu listar as solicitações da empresa cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+#line hidden
+#line 23
+    await testRunner.ThenAsync("eu recebo uma resposta 200 OK", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
+#line hidden
+#line 24
+    await testRunner.AndAsync(string.Format("a listagem de solicitações deve ter {0} itens e o mesmo total", total), ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Consultar uma solicitação com as pendências de documentação")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "SupplyRequest - Leitura")]
+        [global::Xunit.TraitAttribute("Description", "Consultar uma solicitação com as pendências de documentação")]
+        public async global::System.Threading.Tasks.Task ConsultarUmaSolicitacaoComAsPendenciasDeDocumentacao()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "3";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Consultar uma solicitação com as pendências de documentação", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 31
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 8
+await this.FeatureBackgroundAsync();
+#line hidden
+#line 32
+    await testRunner.WhenAsync("eu consultar a solicitação cadastrada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+#line hidden
+#line 33
+    await testRunner.ThenAsync("eu recebo uma resposta 200 OK", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
+#line hidden
+#line 34
     await testRunner.AndAsync("a solicitação retornada deve indicar 6 documentos de habilitação pendentes", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
 #line hidden
             }
@@ -231,11 +282,11 @@ await this.FeatureBackgroundAsync();
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "2";
+            string pickleIndex = "4";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Consultar uma solicitação inexistente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 23
+#line 36
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -248,13 +299,13 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 8
 await this.FeatureBackgroundAsync();
 #line hidden
-#line 24
+#line 37
     await testRunner.WhenAsync("eu consultar uma solicitação inexistente", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-#line 25
+#line 38
     await testRunner.ThenAsync("eu recebo uma resposta 404 Not Found", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden
-#line 26
+#line 39
     await testRunner.AndAsync("eu recebo uma resposta de erro com a mensagem \"Solicitação não encontrada\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
 #line hidden
             }
