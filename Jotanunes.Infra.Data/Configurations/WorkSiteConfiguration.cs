@@ -18,5 +18,11 @@ public class WorkSiteConfiguration : IEntityTypeConfiguration<WorkSite>
 
         builder.Property(w => w.RenewalPeriodDays)
             .IsRequired();
+
+        builder.Property(w => w.ImageStorageKey)
+            .HasMaxLength(500);
+
+        builder.Property(w => w.ImageContentType)
+            .HasMaxLength(150);
     }
 }

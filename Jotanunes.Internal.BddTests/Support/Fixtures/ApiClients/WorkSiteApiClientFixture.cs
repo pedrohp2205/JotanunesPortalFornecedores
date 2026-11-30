@@ -46,4 +46,39 @@ internal class WorkSiteApiClientFixture(
             .DeleteAsync($"{BASE_URL}/{id}");
         return await httpResponseCtx.TryReadFromJsonAsync<WorkSiteDto>();
     }
+
+    public async Task<WorkSiteDto?> CreateWithImageAsync(string name, byte[]? image)
+    {
+        using var form = new MultipartFormDataContent { { new StringContent(name), "name" } };
+        AddImage(form, image);
+
+        httpResponseCtx.Response = await apiClientFixture.Client
+            .PostAsync(BASE_URL, form);
+        return await httpResponseCtx.TryReadFromJsonAsync<WorkSiteDto>();
+    }
+
+    public async Task<WorkSiteDto?> SetImageAsync(long id, byte[]? image)
+    {
+        using var form = new MultipartFormDataContent { { new StringContent("teste"), "outroCampo" } };
+        AddImage(form, image);
+
+        httpResponseCtx.Response = await apiClientFixture.Client
+            .PutAsync($"{BASE_URL}/{id}/image", form);
+        return await httpResponseCtx.TryReadFromJsonAsync<WorkSiteDto>();
+    }
+
+    public async Task<WorkSiteDto?> RemoveImageAsync(long id)
+    {
+        httpResponseCtx.Response = await apiClientFixture.Client
+            .DeleteAsync($"{BASE_URL}/{id}/image");
+        return await httpResponseCtx.TryReadFromJsonAsync<WorkSiteDto>();
+    }
+
+    private static void AddImage(MultipartFormDataContent form, byte[]? image)
+    {
+        if (image is not null)
+        {
+            form.Add(new ByteArrayContent(image), "image", "obra");
+        }
+    }
 }

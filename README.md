@@ -66,6 +66,20 @@ O fluxo de dependência aponta sempre para dentro: as APIs conhecem a IoC, a IoC
 | POST | `/api/company/{id}/users/{userId}/activate` | Reativa o acesso |
 | POST | `/api/company/{id}/users/{userId}/reset-password` | Define uma senha provisória (`temporaryPassword`), destrava o usuário, revoga a sessão, exige troca no próximo login e avisa o usuário por e-mail |
 
+### Frente interna - obras
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| GET | `/api/worksite`, `/api/worksite/{id}` | Consulta obras |
+| POST | `/api/worksite` | Cadastra a obra. Aceita JSON (sem imagem) ou `multipart/form-data` (`name`, `renewalPeriodDays` e `image`, opcional) |
+| PUT | `/api/worksite/{id}` | Atualiza nome e período de renovação (JSON). Não altera a imagem |
+| DELETE | `/api/worksite/{id}` | Exclusão lógica |
+| GET | `/api/worksite/{id}/image` | Devolve o arquivo da imagem (404 se a obra não tem imagem) |
+| PUT | `/api/worksite/{id}/image` | Adiciona ou substitui a imagem (`multipart/form-data`, campo `image`) |
+| DELETE | `/api/worksite/{id}/image` | Remove a imagem (404 se a obra não tem imagem) |
+
+A imagem pode ter até 5 MB e ser PNG, JPEG ou WebP, com o formato conferido pela assinatura do arquivo. Toda obra devolvida traz `imageUrl`: o caminho da imagem relativo ao endereço da API interna, ou `null` sem imagem. O caminho muda a cada imagem enviada, para o navegador não mostrar a anterior. O bucket continua privado: quem entrega o arquivo é a API.
+
 ### Frente externa - autenticação do fornecedor
 
 | Método | Rota | Auth | Descrição |

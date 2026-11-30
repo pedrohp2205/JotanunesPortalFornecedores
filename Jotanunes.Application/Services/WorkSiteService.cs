@@ -11,11 +11,13 @@ public class WorkSiteService : IWorkSiteService
 {
     private readonly IMapper _mapper;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IDocumentStorageService _storageService;
 
-    public WorkSiteService(IMapper mapper, IUnitOfWork unitOfWork)
+    public WorkSiteService(IMapper mapper, IUnitOfWork unitOfWork, IDocumentStorageService storageService)
     {
         _mapper = mapper;
         _unitOfWork = unitOfWork;
+        _storageService = storageService;
     }
 
     public async Task<List<WorkSiteDto>> Get(WorkSiteFilter filter)
@@ -30,12 +32,17 @@ public class WorkSiteService : IWorkSiteService
         return _mapper.Map<WorkSiteDto>(workSite);
     }
 
-    public async Task<WorkSiteDto> Create(WorkSiteCreateDto model)
+    public async Task<WorkSiteDto> Create(WorkSiteCreateDto model, Stream? image = null)
     {
         var workSite = new WorkSite(model.Name, model.RenewalPeriodDays);
 
+        if (image is not null)
+        {
+            await UploadImage(workSite, image);
+        }
+
         _unitOfWork.WorkSiteRepository.Add(workSite);
-        await _unitOfWork.SaveChangesAsync();
+        await SaveOrDiscardImage(image is null ? null : workSite.ImageStorageKey);
 
         return _mapper.Map<WorkSiteDto>(workSite);
     }
@@ -44,9 +51,10 @@ public class WorkSiteService : IWorkSiteService
     {
         var workSite = await GetExistingWorkSite(id);
 
+        // Sem Repository.Update: ele regravaria todas as colunas e poderia desfazer uma troca de imagem
+        // simultânea. A entidade é rastreada, então só o que mudou vai para o banco.
         workSite.Update(model.Name, model.RenewalPeriodDays);
 
-        _unitOfWork.WorkSiteRepository.Update(workSite);
         await _unitOfWork.SaveChangesAsync();
 
         return _mapper.Map<WorkSiteDto>(workSite);
@@ -60,6 +68,94 @@ public class WorkSiteService : IWorkSiteService
         await _unitOfWork.SaveChangesAsync();
 
         return _mapper.Map<WorkSiteDto>(workSite);
+    }
+
+    public async Task<WorkSiteImageDto> GetImage(long id)
+    {
+        var workSite = await GetExistingWorkSite(id);
+        EnsureHasImage(workSite);
+
+        return new WorkSiteImageDto
+        {
+            Content = await _storageService.DownloadAsync(workSite.ImageStorageKey!),
+            ContentType = workSite.ImageContentType!
+        };
+    }
+
+    public async Task<WorkSiteDto> SetImage(long id, Stream image)
+    {
+        var workSite = await GetExistingWorkSite(id);
+        var previousKey = workSite.ImageStorageKey;
+
+        await UploadImage(workSite, image);
+
+        await SaveOrDiscardImage(workSite.ImageStorageKey);
+
+        // A imagem antiga só sai do bucket depois que a nova está gravada no banco.
+        if (previousKey is not null)
+        {
+            await TryDeleteStoredImage(previousKey);
+        }
+
+        return _mapper.Map<WorkSiteDto>(workSite);
+    }
+
+    public async Task<WorkSiteDto> RemoveImage(long id)
+    {
+        var workSite = await GetExistingWorkSite(id);
+        EnsureHasImage(workSite);
+
+        var storageKey = workSite.ImageStorageKey!;
+        workSite.RemoveImage();
+
+        await _unitOfWork.SaveChangesAsync();
+
+        await TryDeleteStoredImage(storageKey);
+
+        return _mapper.Map<WorkSiteDto>(workSite);
+    }
+
+    private async Task UploadImage(WorkSite workSite, Stream image)
+    {
+        var contentType = await WorkSiteImageInspector.Inspect(image);
+        var storageKey = $"work-sites/images/{Guid.NewGuid()}";
+
+        await _storageService.UploadAsync(storageKey, image, contentType);
+
+        workSite.SetImage(storageKey, contentType);
+    }
+
+    // Se o banco falhar, apaga a imagem recém-enviada para não deixar arquivo sem dono no bucket.
+    private async Task SaveOrDiscardImage(string? uploadedKey)
+    {
+        try
+        {
+            await _unitOfWork.SaveChangesAsync();
+        }
+        catch when (uploadedKey is not null)
+        {
+            await TryDeleteStoredImage(uploadedKey);
+            throw;
+        }
+    }
+
+    private async Task TryDeleteStoredImage(string storageKey)
+    {
+        try
+        {
+            await _storageService.DeleteAsync(storageKey);
+        }
+        catch
+        {
+        }
+    }
+
+    private static void EnsureHasImage(WorkSite workSite)
+    {
+        if (workSite.ImageStorageKey is null)
+        {
+            throw new KeyNotFoundException("Obra não possui imagem cadastrada");
+        }
     }
 
     private async Task<WorkSite> GetExistingWorkSite(long id)

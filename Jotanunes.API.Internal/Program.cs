@@ -1,3 +1,4 @@
+using Jotanunes.API.Internal.Swagger;
 using Jotanunes.API.Shared.Json;
 using Jotanunes.API.Shared.Middlewares;
 using Jotanunes.Infra.IoC;
@@ -22,6 +23,10 @@ builder.Services.AddSwaggerGen(options =>
         Version = "v1",
         Description = "API da frente interna, usada pela equipe da Jotanunes. Sem autenticação nesta etapa."
     });
+
+    options.ResolveConflictingActions(descriptions => descriptions.First(d =>
+        d.SupportedRequestFormats.Any(f => f.MediaType == "application/json")));
+    options.OperationFilter<WorkSiteCreateOperationFilter>();
 });
 
 builder.Services.AddCors(options =>

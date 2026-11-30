@@ -8,6 +8,8 @@ public class WorkSite : BaseEntity
 
     public string Name { get; private set; } = string.Empty;
     public int RenewalPeriodDays { get; private set; }
+    public string? ImageStorageKey { get; private set; }
+    public string? ImageContentType { get; private set; }
     public List<SupplyRequest> SupplyRequests { get; private set; } = [];
 
     protected WorkSite() { }
@@ -26,6 +28,21 @@ public class WorkSite : BaseEntity
 
         Name = name.Trim();
         RenewalPeriodDays = renewalPeriodDays;
+    }
+
+    public void SetImage(string storageKey, string contentType)
+    {
+        JotanunesException.When(string.IsNullOrWhiteSpace(storageKey), "Chave de armazenamento da imagem é obrigatória.");
+        JotanunesException.When(string.IsNullOrWhiteSpace(contentType), "Formato da imagem é obrigatório.");
+
+        ImageStorageKey = storageKey;
+        ImageContentType = contentType;
+    }
+
+    public void RemoveImage()
+    {
+        ImageStorageKey = null;
+        ImageContentType = null;
     }
 
     public (DateOnly Start, DateOnly End) GetCurrentPeriod(DateOnly referenceDate)

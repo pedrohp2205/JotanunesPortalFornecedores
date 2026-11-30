@@ -32,7 +32,8 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.CompanyCorporateName, opt => opt.MapFrom(src => src.Company.CorporateName))
             .ForMember(dest => dest.CompanyCnpj, opt => opt.MapFrom(src => src.Company.Cnpj));
 
-        CreateMap<WorkSite, WorkSiteDto>();
+        CreateMap<WorkSite, WorkSiteDto>()
+            .ForMember(dest => dest.ImageUrl, opt => opt.MapFrom(src => BuildImageUrl(src)));
 
         CreateMap<SupplyRequest, SupplyRequestDto>()
             .ForMember(dest => dest.CompanyCorporateName, opt => opt.MapFrom(src => src.Company.CorporateName))
@@ -100,6 +101,14 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.StatusDescription, opt => opt.MapFrom(src => src.Status.ToString()))
             .ForMember(dest => dest.VerdictDescription, opt => opt.MapFrom(src => src.Verdict != null ? src.Verdict.ToString() : null))
             .ForMember(dest => dest.EngineDescription, opt => opt.MapFrom(src => src.Engine != null ? src.Engine.ToString() : null));
+    }
+
+    // O "v" muda a cada imagem enviada, para o navegador não reaproveitar a anterior.
+    private static string? BuildImageUrl(WorkSite workSite)
+    {
+        return workSite.ImageStorageKey is null
+            ? null
+            : $"/api/WorkSite/{workSite.Id}/image?v={workSite.ImageStorageKey.Split('/')[^1]}";
     }
 
     // Mantém o texto que a API já devolvia para a combinação, sem expor o nome Both ao front.
